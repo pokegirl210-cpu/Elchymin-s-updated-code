@@ -1,5 +1,5 @@
 # Elchymins-updated-code
--# The (somewhat) more optimized code
+The (somewhat) more optimized code
 
 # Elchymin
 
