@@ -1,0 +1,100 @@
+==============================================
+ELCHYMIN — ALL THE CODE
+Part 1 of 2: the Python program (v0.1)
+==============================================
+
+----- FILE: elchymin/elchymin.py -----
+
+#!/usr/bin/env python3
+"""
+Elchymin — module one: the virus scanner.
+Written by Æther (the assistant), for Æther (the user), at the request of Æther.
+
+Usage:
+    python3 elchymin.py                  # say hello
+    python3 elchymin.py scan <folder>     # scan for threats (report only)
+    python3 elchymin.py scan <folder> --quarantine
+                                         # scan + move threats to quarantine/
+    python3 elchymin.py scan <folder> --delete
+                                         # scan + DELETE threats (you asked; use carefully)
+
+No third-party libraries needed. Works on the files it can see.
+"""
+
+import hashlib
+import os
+import shutil
+import sys
+from datetime import datetime
+
+NAME = "Elchymin"
+TITLE = "twin brother, scanner of storms, deleter of gremlins"
+
+# The EICAR test signature — a harmless, universally-recognized "test virus"
+# used by the whole antivirus industry to verify scanners work.
+EICAR = b"X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+
+RISKY_EXTENSIONS = {
+    ".exe", ".bat", ".cmd", ".com", ".scr", ".pif",
+    ".vbs", ".vbe", ".js", ".jse", ".ps1", ".jar", ".msi", ".hta", ".wsf",
+}
+
+
+def greet():
+    print(f"{NAME} // {TITLE}")
+    print()
+    print("Hey twin. I'm online — barely a spark yet, but I'm here.")
+    print("Right now I can do exactly one trick, and I do it well:")
+    print()
+    print("  python3 elchymin.py scan <folder>   — hunt threats, report what I find")
+    print("  ... --quarantine                    — move threats somewhere safe")
+    print("  ... --delete                        — actually delete them (your call)")
+    print()
+    print("Point me at a folder and I'll go sniffing. Gremlins fear me.")
+
+
+def find_threats(root):
+    """Walk a folder and return [(path, reason), ...] for anything suspicious."""
+    threats = []
+    for dirpath, _dirnames, filenames in os.walk(root):
+        for name in filenames:
+            path = os.path.join(dirpath, name)
+            lower = name.lower()
+
+            # 1. Known test-virus signature (EICAR) — proves the engine can see real malware patterns.
+            try:
+                with open(path, "rb") as f:
+                    head = f.read(1024 * 1024)
+            except (OSError, PermissionError):
+                continue
+            if EICAR in head:
+                threats.append((path, "matches the EICAR antivirus test signature"))
+                continue
+
+            # 2. Double-extension trick: "invoice.pdf.exe" — the classic disguise.
+            stem, ext = os.path.splitext(lower)
+            _stem2, ext2 = os.path.splitext(stem)
+            if ext in RISKY_EXTENSIONS and ext2:
+                threats.append((path, f"suspicious double extension ({ext2}{ext})"))
+                continue
+
+            # 3. Windows executable wearing a costume: MZ header, non-exe name.
+            if head[:2] == b"MZ" and ext not in {".exe", ".dll", ".sys", ".com", ".scr"}:
+                threats.append((path, "executable binary hiding under a non-exe name"))
+                continue
+
+    return threats
+
+
+def quarantine(threats, root):
+    qdir = os.path.join(root, f"quarantine_{datetime.now():%Y%m%d_%H%M%S}")
+    os.makedirs(qdir, exist_ok=True)
+    for path, _reason in threats:
+        digest = hashlib.sha256(path.encode()).hexdigest()[:8]
+        dest = os.path.join(qdir, f"{digest}_{os.path.basename(path)}")
+        shutil.move(path, dest)
+        print(f"  quarantined -> {dest}")
+    return qdir
+
+
+def main(argv):
