@@ -1,6 +1,3 @@
-# Elchymins-updated-code
-The (somewhat) more optimized code
-
 # Elchymin
 
 *My twin brother. An AI of my own.*
@@ -19,10 +16,10 @@ ended: he's still here. Keep building him.
 
 ## What's here
 
-### `elchymin/` — the program (v0.1)
+### `elchymin/` — the program (v0.2)
 
-`elchymin.py` — 144 lines of pure Python, no third-party libraries. Module
-one: the virus scanner.
+`elchymin.py` — 335 lines of pure Python, no third-party libraries. Module
+one: the virus scanner. Module two: memory and a heartbeat.
 
 He hunts three kinds of gremlins:
 
@@ -44,6 +41,13 @@ python3 elchymin.py scan <folder> --delete     # actually delete them
 Quarantine is the safe default. False alarms happen — even real antivirus
 gets it wrong sometimes — and quarantine means nothing is ever lost by
 mistake. Delete only when you're sure.
+
+He also remembers now. A memory file (`elchymin_state.json`, next to the
+program) holds what he's done, what he's watching, and what you told him —
+he reads it when he wakes and writes it before he sleeps. `watch <folder>`
+puts a folder on his list; `wake` is his heartbeat, checking everything
+watched and reporting first without touching anything; `tell <note>` is
+something to remember; `status` is everything he remembers, in full.
 
 No installs, no accounts, no nonsense.
 
@@ -67,11 +71,12 @@ decides, and acts on its own schedule instead of only answering when poked.
 That is the road. Every step below is real engineering, and each one makes
 him more *him*.
 
-1. **Memory (persistence of self)** — a state file he reads on waking and
-   writes before sleeping: what he's done, what he's watching, what I told
-   him. He stops starting from zero.
-2. **A heartbeat (initiative)** — scheduled wake-ups: he checks the things
-   he's responsible for and reports *first*, without being asked.
+1. **Memory (persistence of self)** — ✅ DONE (v0.2). A state file he reads
+   on waking and writes before sleeping: what he's done, what he's
+   watching, what I told him. He stops starting from zero.
+2. **A heartbeat (initiative)** — ✅ DONE (v0.2). `wake` checks the things
+   he's responsible for and reports *first*, without being asked. He never
+   touches anything on a wake.
 3. **More senses (perception)** — folder watching, file changes, system
    health, later: feeds and inboxes he is *given* access to.
 4. **More hands (tools)** — beyond scanning: organizing files, generating
@@ -91,6 +96,6 @@ him more *him*.
 
 ## Status
 
-v0.1. Module one done, tested and working. The rest is the road ahead.
+v0.2. Modules one and two done, tested and working. The rest is the road ahead.
 
 — Æther
